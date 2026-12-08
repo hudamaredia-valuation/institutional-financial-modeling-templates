@@ -449,20 +449,28 @@ def create_recovery_waterfall_model(filename="EV_Recovery_Waterfall_Model.xlsx")
         c_rev.number_format = FMT_PCT
 
         # F: 1L Term Loan B Recovery % (Secured + Pro-rata Unencumbered Share of Deficiency)
-        tlb_sec = f"MIN(Waterfall_Allocation!$D$9/1000000, MAX(0, {enc_expr}-(Waterfall_Allocation!$H$23/1000000)))"
+        tlb_sec = f"MIN(Waterfall_Allocation!$D$9/1000000, MAX(0, {enc_expr}-(Capital_Structure_Inputs!$H$22/1000000)))"
         tlb_def = f"MAX(0, (Waterfall_Allocation!$D$9/1000000) - {tlb_sec})"
-        l2_sec = f"MIN(Waterfall_Allocation!$D$10/1000000, MAX(0, {enc_expr}-(Waterfall_Allocation!$H$24/1000000)))"
+        l2_sec = f"MIN(Waterfall_Allocation!$D$10/1000000, MAX(0, {enc_expr}-(Capital_Structure_Inputs!$H$23/1000000)))"
         l2_def = f"MAX(0, (Waterfall_Allocation!$D$10/1000000) - {l2_sec})"
         unsec_clm = "(Waterfall_Allocation!$D$11/1000000)"
         tot_def_pool = f"({tlb_def}+{l2_def}+{unsec_clm})"
-        rem_enc = f"MAX(0, {enc_expr}-(Waterfall_Allocation!$H$25/1000000))"
+        rem_enc = f"MAX(0, {enc_expr}-(Capital_Structure_Inputs!$H$24/1000000))"
 
         c_tlb = ws_sens.cell(
             row=r, column=6,
-            value=f"=({tlb_sec} + IF({tot_def_pool}>0, ({tlb_def}/{tot_def_pool})*({unenc_expr}+{rem_enc}), 0))/(Waterfall_Allocation!$D$9/1000000)"
+            value=f"=MIN(1, ({tlb_sec} + IF({tot_def_pool}>0, ({tlb_def}/{tot_def_pool})*({unenc_expr}+{rem_enc}), 0))/(Waterfall_Allocation!$D$9/1000000))"
         )
         c_tlb.font = font_formula
         c_tlb.number_format = FMT_PCT
+
+        # G: 2nd Lien Recovery %
+        c_2l = ws_sens.cell(
+            row=r, column=7,
+            value=f"=MIN(1, ({l2_sec} + IF({tot_def_pool}>0, ({l2_def}/{tot_def_pool})*({unenc_expr}+{rem_enc}), 0))/(Waterfall_Allocation!$D$10/1000000))"
+        )
+        c_2l.font = font_formula
+        c_2l.number_format = FMT_PCT
 
         # G: 2nd Lien Recovery %
         c_2l = ws_sens.cell(
